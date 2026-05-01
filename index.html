@@ -1,0 +1,1347 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>הכירו את Claude - מבט על</title>
+    <!-- Google Analytics -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-KRW4GYVGD3"></script>
+    <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-KRW4GYVGD3');</script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;700;800;900&display=swap');
+
+        :root {
+            --white: #ffffff;
+            --warm: #faf9f7;
+            --black: #1a1a1a;
+            --gray-mid: #999;
+            --gray-dark: #555;
+            --accent: #D97757;
+            --accent-light: rgba(217, 119, 87, 0.08);
+            --accent-glow: rgba(217, 119, 87, 0.15);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html, body { height: 100%; overflow: hidden; }
+
+        body {
+            font-family: 'Heebo', sans-serif;
+            background: var(--white);
+            color: var(--black);
+        }
+
+        /* ─── Slides ─── */
+        .slide {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 24px 80px 48px;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.5s ease;
+            overflow: hidden;
+        }
+
+        .slide.active { opacity: 1; pointer-events: all; }
+
+        /* Warm alternating bg */
+        .slide-warm { background: var(--warm); }
+        .slide-dark { background: var(--black); color: white; }
+
+        /* Staggered entrance */
+        .anim {
+            opacity: 0;
+            transform: translateY(18px);
+            transition: opacity 0.45s ease, transform 0.45s ease;
+        }
+        .slide.active .anim { opacity: 1; transform: translateY(0); }
+
+        .anim:nth-child(1) { transition-delay: 0.1s; }
+        .anim:nth-child(2) { transition-delay: 0.2s; }
+        .anim:nth-child(3) { transition-delay: 0.3s; }
+        .anim:nth-child(4) { transition-delay: 0.4s; }
+        .anim:nth-child(5) { transition-delay: 0.5s; }
+
+        /* Row-by-row for specific slides */
+        .row-anim {
+            opacity: 0;
+            transform: translateY(14px);
+            transition: opacity 0.4s ease, transform 0.4s ease;
+        }
+        .slide.active .row-anim { opacity: 1; transform: translateY(0); }
+        .slide.active .row-anim:nth-child(1) { transition-delay: 0.1s; }
+        .slide.active .row-anim:nth-child(2) { transition-delay: 0.3s; }
+        .slide.active .row-anim:nth-child(3) { transition-delay: 0.5s; }
+        .slide.active .row-anim:nth-child(4) { transition-delay: 0.7s; }
+
+        /* ─── Section bar ─── */
+        .bar-title {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin-bottom: 32px;
+            align-self: flex-start;
+        }
+
+        .bar {
+            width: 4px;
+            height: 36px;
+            background: var(--accent);
+            flex-shrink: 0;
+            transform: scaleY(0);
+            transition: transform 0.4s ease 0.15s;
+            transform-origin: top;
+            border-radius: 2px;
+        }
+
+        .slide.active .bar { transform: scaleY(1); }
+
+        .bar-title h2 {
+            font-size: 42px;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+        }
+
+        /* ─── Pink line ─── */
+        .accent-line {
+            width: 48px;
+            height: 3px;
+            background: var(--accent);
+            margin: 20px auto;
+            transform: scaleX(0);
+            transition: transform 0.5s ease 0.4s;
+            border-radius: 2px;
+        }
+        .slide.active .accent-line { transform: scaleX(1); }
+
+        /* ─── Content ─── */
+        .content {
+            width: 100%;
+            max-width: 1200px;
+        }
+
+        .split {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 80px;
+            align-items: start;
+        }
+
+        /* Feature list */
+        .flist { list-style: none; }
+
+        .flist li {
+            padding: 18px 0;
+            border-bottom: 1px solid rgba(0,0,0,0.06);
+            font-size: 25px;
+            color: var(--gray-dark);
+            display: flex;
+            gap: 14px;
+            align-items: baseline;
+            line-height: 1.5;
+        }
+
+        .flist li strong {
+            color: var(--black);
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .flist li .dot {
+            width: 6px;
+            height: 6px;
+            background: var(--accent);
+            border-radius: 50%;
+            flex-shrink: 0;
+            margin-top: 12px;
+        }
+
+        .flist li.highlight-row {
+            background: var(--accent-light);
+            padding: 18px 20px;
+            margin: 4px -20px;
+            border-color: transparent;
+            border-radius: 6px;
+        }
+
+        /* Model cards */
+        .model-cards {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 32px;
+            margin-top: 28px;
+        }
+
+        .model-card {
+            border: 2px solid #e8e8e8;
+            padding: 44px 28px;
+            text-align: center;
+            transition: border-color 0.3s, transform 0.3s, box-shadow 0.3s;
+            cursor: default;
+            position: relative;
+            overflow: hidden;
+            border-radius: 4px;
+        }
+
+        .model-card::after {
+            content: '';
+            position: absolute;
+            bottom: 0; left: 0; right: 0;
+            height: 4px;
+            background: var(--accent);
+            transform: scaleX(0);
+            transition: transform 0.4s ease;
+            border-radius: 0 0 4px 4px;
+        }
+
+        .model-card:hover {
+            border-color: var(--accent);
+            transform: translateY(-4px);
+            box-shadow: 0 12px 36px rgba(0,0,0,0.06);
+        }
+        .model-card:hover::after { transform: scaleX(1); }
+
+        .model-card.featured {
+            border-color: var(--accent);
+            box-shadow: 0 4px 24px var(--accent-glow);
+        }
+        .model-card.featured::after { transform: scaleX(1); }
+
+        .model-badge {
+            display: inline-block;
+            background: var(--accent);
+            color: white;
+            font-size: 13px;
+            font-weight: 700;
+            padding: 4px 14px;
+            letter-spacing: 1px;
+            margin-bottom: 14px;
+            border-radius: 3px;
+        }
+
+        .model-name {
+            font-size: 46px;
+            font-weight: 900;
+            text-transform: uppercase;
+            margin-bottom: 4px;
+        }
+
+        .model-version {
+            font-size: 14px;
+            color: var(--gray-mid);
+            letter-spacing: 2px;
+            margin-bottom: 18px;
+            font-weight: 400;
+        }
+
+        .model-desc {
+            font-size: 21px;
+            color: var(--gray-mid);
+            line-height: 1.7;
+        }
+        .model-desc strong { color: var(--black); font-weight: 700; }
+
+        /* Stat grid 2x2 */
+        .stat-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+            margin-top: 32px;
+        }
+
+        .stat-box {
+            padding: 32px 28px;
+            border: 1px solid #e8e8e8;
+            display: flex;
+            gap: 20px;
+            align-items: flex-start;
+            transition: border-color 0.3s, box-shadow 0.3s;
+            border-radius: 4px;
+        }
+
+        .stat-box:hover {
+            border-color: var(--accent);
+            box-shadow: 0 4px 20px var(--accent-glow);
+        }
+
+        .stat-num {
+            font-size: 17px;
+            font-weight: 800;
+            color: var(--accent);
+            letter-spacing: 1px;
+            flex-shrink: 0;
+            padding-top: 4px;
+        }
+
+        .stat-name {
+            font-size: 26px;
+            font-weight: 800;
+            margin-bottom: 8px;
+        }
+
+        .stat-desc {
+            font-size: 19px;
+            color: var(--gray-mid);
+            line-height: 1.5;
+        }
+
+        /* Vibe coding - dark slide */
+        .vibe-title {
+            font-size: 92px;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 5px;
+            line-height: 1;
+            color: white;
+        }
+
+        .vibe-subtitle {
+            font-size: 30px;
+            color: rgba(255,255,255,0.5);
+            font-weight: 300;
+            margin-top: 20px;
+            line-height: 1.5;
+        }
+
+        .vibe-quote {
+            font-size: 23px;
+            color: rgba(255,255,255,0.8);
+            border-right: 3px solid var(--accent);
+            padding-right: 24px;
+            margin-top: 40px;
+            line-height: 1.7;
+            max-width: 750px;
+            text-align: right;
+        }
+
+        .vibe-punchline {
+            font-size: 30px;
+            font-weight: 700;
+            margin-top: 44px;
+            color: white;
+            text-align: center;
+        }
+
+        .vibe-punchline span {
+            display: block;
+            font-weight: 300;
+            color: rgba(255,255,255,0.4);
+            font-size: 24px;
+            margin-top: 8px;
+        }
+
+        /* Price */
+        .price-box {
+            display: inline-block;
+            border: 3px solid var(--accent);
+            padding: 28px 60px;
+            margin-top: 28px;
+            text-align: center;
+            border-radius: 6px;
+        }
+
+        .price-amount {
+            font-size: 72px;
+            font-weight: 900;
+            color: var(--accent);
+        }
+
+        .price-label {
+            font-size: 22px;
+            color: var(--gray-mid);
+            margin-top: 4px;
+            font-weight: 400;
+        }
+
+        /* ─── Watermark ─── */
+        .watermark {
+            position: absolute;
+            bottom: 56px;
+            left: 32px;
+            opacity: 0.06;
+            pointer-events: none;
+        }
+
+        .watermark img {
+            width: 48px;
+            height: 48px;
+        }
+
+        /* ─── Navigation (auto-hide) ─── */
+        .nav-bar {
+            position: fixed;
+            bottom: 0; left: 0; right: 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 40px;
+            background: rgba(255,255,255,0.95);
+            backdrop-filter: blur(10px);
+            z-index: 100;
+            border-top: 1px solid #eee;
+            opacity: 0;
+            transition: opacity 0.4s ease;
+        }
+
+        .nav-bar.visible { opacity: 1; }
+        .nav-bar:hover { opacity: 1; }
+
+        .nav-btn {
+            background: var(--white);
+            border: 1px solid #ddd;
+            color: var(--black);
+            padding: 7px 18px;
+            cursor: pointer;
+            font-family: 'Heebo', sans-serif;
+            font-size: 13px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            transition: all 0.2s;
+            border-radius: 3px;
+        }
+
+        .nav-btn:hover { border-color: var(--accent); color: var(--accent); }
+        .nav-btn:disabled { opacity: 0.15; cursor: default; }
+
+        .slide-counter { color: var(--gray-mid); font-size: 13px; font-weight: 300; }
+
+        .progress-bar {
+            position: fixed;
+            top: 0; left: 0; right: 0;
+            height: 3px;
+            background: rgba(0,0,0,0.04);
+            z-index: 100;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--accent);
+            transition: width 0.5s ease;
+        }
+
+        /* Meta footer */
+        .meta-footer {
+            font-size: 15px;
+            color: rgba(255,255,255,0.2);
+            margin-top: 48px;
+            letter-spacing: 0.5px;
+        }
+
+        /* Company cloud pills */
+        .cpill {
+            display: inline-block;
+            border-radius: 999px;
+            font-size: 15px;
+            font-weight: 600;
+            padding: 6px 15px;
+            margin: 4px 5px;
+            background: white;
+            border: 1.5px solid #e0e0e0;
+            color: #1a1a1a;
+            opacity: 0;
+            transform: translateY(8px) scale(0.92);
+            transition: opacity 0.35s ease, transform 0.35s ease, border-color 0.2s, color 0.2s;
+            cursor: default;
+        }
+        .slide.active .cpill { opacity: 1; transform: translateY(0) scale(1); }
+        .cpill:hover { border-color: var(--accent); color: var(--accent); transform: translateY(-2px) scale(1) !important; }
+        .d1 { transition-delay: 0.12s !important; }
+        .d2 { transition-delay: 0.38s !important; }
+        .d3 { transition-delay: 0.55s !important; }
+
+        /* Req bars */
+        .req-bar-wrap { margin: 10px 0; }
+        .req-bar-label { display: flex; justify-content: space-between; font-size: 16px; font-weight: 600; margin-bottom: 5px; }
+        .req-bar-track { height: 10px; background: #f0f0f0; border-radius: 999px; overflow: hidden; }
+        .req-bar-fill {
+            height: 100%;
+            background: var(--accent);
+            border-radius: 999px;
+            width: 0;
+            transition: width 0.8s cubic-bezier(0.4,0,0.2,1);
+        }
+        .slide.active .req-bar-fill { width: var(--w); }
+
+        /* ── Model×Effort slides ── */
+        .hero-title{font-size:80px;font-weight:900;letter-spacing:-1px;line-height:1.05;}
+        .hero-title .x{color:var(--accent);}
+        .hero-sub{font-size:24px;color:rgba(255,255,255,0.45);font-weight:300;margin-top:20px;}
+        .hero-chips{display:flex;gap:12px;margin-top:40px;justify-content:center;flex-wrap:wrap;}
+        .hero-chip{padding:8px 22px;border-radius:999px;font-size:15px;font-weight:700;}
+        .arch-wrap{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center;width:100%;}
+        .arch-diagram{position:relative;display:flex;align-items:center;justify-content:center;}
+        .ring-outer{width:260px;height:260px;border-radius:50%;border:2.5px dashed rgba(217,119,87,0.4);display:flex;align-items:center;justify-content:center;position:relative;}
+        .ring-inner{width:145px;height:145px;border-radius:50%;background:var(--accent);display:flex;flex-direction:column;align-items:center;justify-content:center;color:white;text-align:center;}
+        .ring-inner .ri-title{font-size:20px;font-weight:900;}
+        .ring-inner .ri-sub{font-size:11px;opacity:0.8;margin-top:3px;}
+        .ring-label{position:absolute;font-size:13px;font-weight:700;color:var(--accent);}
+        .ring-label.top{top:-28px;left:50%;transform:translateX(-50%);}
+        .ring-tag{position:absolute;background:var(--accent-light);border:1px solid rgba(217,119,87,0.3);border-radius:99px;padding:4px 11px;font-size:12px;font-weight:600;color:var(--accent);}
+        .ring-tag.t1{top:14px;right:-72px;}.ring-tag.t2{bottom:50px;right:-80px;}.ring-tag.t3{bottom:14px;left:-72px;}.ring-tag.t4{top:50px;left:-80px;}
+        .vehicle-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;width:100%;}
+        .vc{border:2px solid #eee;border-radius:16px;padding:36px 24px;text-align:center;transition:border-color 0.2s,box-shadow 0.2s;cursor:default;position:relative;}
+        .vc:hover{border-color:var(--accent);box-shadow:0 8px 32px rgba(217,119,87,0.1);}
+        .vc.featured{border-color:var(--accent);box-shadow:0 4px 20px rgba(217,119,87,0.12);}
+        .vc-emoji{font-size:52px;margin-bottom:14px;}
+        .vc-model{font-size:30px;font-weight:900;margin-bottom:4px;}
+        .vc-ver{font-size:12px;color:var(--gray-mid);letter-spacing:2px;margin-bottom:16px;}
+        .vc-analogy{font-size:16px;font-weight:700;color:var(--accent);margin-bottom:16px;}
+        .vc-tags{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;}
+        .vc-tag{background:var(--warm);border:1px solid #e8e8e8;border-radius:99px;padding:3px 11px;font-size:13px;color:var(--gray-dark);}
+        .vc-badge{position:absolute;top:-12px;left:50%;transform:translateX(-50%);background:#16a34a;color:white;font-size:12px;font-weight:700;padding:3px 14px;border-radius:99px;}
+        .effort-wrap{width:100%;}
+        .slider-track-wrap{position:relative;margin:24px 0 32px;}
+        input[type=range]{width:100%;-webkit-appearance:none;height:6px;border-radius:3px;outline:none;cursor:pointer;}
+        input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;border-radius:50%;background:var(--accent);box-shadow:0 2px 10px rgba(217,119,87,0.35);cursor:pointer;transition:transform 0.2s;}
+        input[type=range]::-webkit-slider-thumb:hover{transform:scale(1.15);}
+        .effort-labels{display:flex;justify-content:space-between;font-size:13px;font-weight:700;color:var(--gray-mid);margin-top:8px;}
+        .effort-labels span.active-lbl{color:var(--accent);}
+        .effort-meters{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;}
+        .emeter{background:var(--warm);border-radius:12px;padding:20px;border:1px solid #eee;}
+        .emeter-title{font-size:15px;font-weight:700;margin-bottom:12px;}
+        .emeter-dots{display:flex;gap:6px;flex-wrap:wrap;min-height:36px;}
+        .emeter-dot{width:24px;height:24px;border-radius:50%;background:var(--accent);opacity:0;transform:scale(0);transition:opacity 0.3s,transform 0.3s;}
+        .emeter-dot.on{opacity:1;transform:scale(1);}
+        .emeter-bar-track{height:10px;background:#e8e8e8;border-radius:5px;overflow:hidden;margin-top:8px;}
+        .emeter-bar-fill{height:100%;background:var(--accent);border-radius:5px;transition:width 0.5s cubic-bezier(0.4,0,0.2,1);}
+        .effort-tag-badge{display:inline-block;background:var(--accent);color:white;border-radius:99px;padding:4px 18px;font-size:18px;font-weight:800;margin-bottom:4px;}
+
+        /* Responsive */
+        @media (max-width: 900px) {
+            .slide { padding: 20px 32px 48px; }
+            .split { grid-template-columns: 1fr; gap: 32px; }
+            .model-cards { grid-template-columns: 1fr; }
+            .stat-grid { grid-template-columns: 1fr; }
+            .vibe-title { font-size: 48px; }
+            .bar-title h2 { font-size: 32px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="progress-bar"><div class="progress-fill" id="progress"></div></div>
+
+<!-- ═══════ ACT 1: WHO IS BEHIND THIS ═══════ -->
+
+<!-- SLIDE 1: Title -->
+<div class="slide active" data-slide="0">
+    <div style="text-align: center;">
+        <img src="assets/claude-logo-clean.png" alt="Claude" style="width: 150px; height: 150px; border-radius: 36px; margin-bottom: 24px; opacity: 0; transform: scale(0.85); transition: opacity 0.8s ease 0.2s, transform 0.8s cubic-bezier(0.34, 1.56, 0.64, 1) 0.2s;" class="slide-logo">
+        <div class="accent-line"></div>
+        <div style="font-size: 68px; font-weight: 900; letter-spacing: 2px;">הכירו את Claude</div>
+        <p class="slide-sub" style="font-size: 26px; color: var(--gray-mid); font-weight: 300; margin-top: 16px; opacity: 0; transform: translateY(10px); transition: all 0.5s ease 0.8s;">
+            7 דקות לפני שצוללים לטרמינל
+        </p>
+    </div>
+</div>
+
+<!-- SLIDE 2: Anthropic -->
+<div class="slide slide-warm" data-slide="1">
+    <div class="content">
+        <div style="display: flex; align-items: center; gap: 16px; margin-bottom: 36px;">
+            <span class="bar"></span>
+            <img src="images/anthropic-logo.png" alt="Anthropic" style="height: 44px; border-radius: 10px;">
+            <h2 style="font-size: 42px; font-weight: 800;">Anthropic בקצרה</h2>
+        </div>
+        <div style="display: grid; grid-template-columns: 1fr auto; gap: 72px; align-items: center;">
+            <ul class="flist">
+                <li class="anim" style="padding: 22px 0; font-size: 27px;">
+                    <span class="dot"></span>
+                    <div><strong>2021</strong> קבוצה של חוקרי AI עזבה את OpenAI כי רצתה לבנות AI בצורה אחראית יותר</div>
+                </li>
+                <li class="anim" style="padding: 22px 0; font-size: 27px;">
+                    <span class="dot"></span>
+                    <div><strong>$30B הכנסות</strong> בקצב שנתי (אפריל 2026) · שווי חברה $380B</div>
+                </li>
+                <li class="anim" style="padding: 22px 0; font-size: 27px;">
+                    <span class="dot"></span>
+                    <div><strong>היום</strong> אחת מ-3 חברות ה-AI המובילות בעולם, לצד OpenAI ו-Google</div>
+                </li>
+            </ul>
+            <div class="anim" style="display: flex; gap: 40px;">
+                <div style="text-align: center;">
+                    <img src="images/dario-amodei.png" alt="Dario Amodei" style="width: 190px; height: 190px; object-fit: cover; object-position: top; border-radius: 50%; border: 3px solid rgba(0,0,0,0.06);">
+                    <div style="font-size: 19px; font-weight: 700; margin-top: 14px;">Dario Amodei</div>
+                    <div style="font-size: 14px; color: var(--gray-mid); font-weight: 400;">CEO & Co-Founder</div>
+                </div>
+                <div style="text-align: center;">
+                    <img src="images/daniela-amodei.png" alt="Daniela Amodei" style="width: 190px; height: 190px; object-fit: cover; object-position: top; border-radius: 50%; border: 3px solid rgba(0,0,0,0.06);">
+                    <div style="font-size: 19px; font-weight: 700; margin-top: 14px;">Daniela Amodei</div>
+                    <div style="font-size: 14px; color: var(--gray-mid); font-weight: 400;">President & Co-Founder</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="watermark"><img src="assets/claude-logo-clean.png" alt=""></div>
+</div>
+
+<!-- Models slide moved to end -->
+
+<!-- ═══════ ACT 2: WHY THIS MATTERS TO YOU ═══════ -->
+
+<!-- SLIDE 4: Why Claude -->
+<div class="slide slide-warm" data-slide="3">
+    <div class="content" style="max-width: 1100px;">
+        <div class="bar-title"><span class="bar"></span><h2>למה דווקא Claude?</h2></div>
+        <div class="stat-grid">
+            <div class="stat-box anim">
+                <div class="stat-num">01</div>
+                <div>
+                    <div class="stat-name">קונטקסט ענק</div>
+                    <div class="stat-desc">מיליון tokens - כ-3,000 עמודים בשיחה אחת. נותנים לו codebase שלם והוא מבין</div>
+                </div>
+            </div>
+            <div class="stat-box anim">
+                <div class="stat-num">02</div>
+                <div>
+                    <div class="stat-name">הכי טוב בקוד</div>
+                    <div class="stat-desc">מוביל בכל מדד של כתיבת קוד. וזה בדיוק מה שמעניין אותנו היום</div>
+                </div>
+            </div>
+            <div class="stat-box anim">
+                <div class="stat-num">03</div>
+                <div>
+                    <div class="stat-name">Computer Use</div>
+                    <div class="stat-desc">יכול לשלוט במחשב - עכבר, מקלדת, מסך. x8 מכל מתחרה</div>
+                </div>
+            </div>
+            <div class="stat-box anim">
+                <div class="stat-num">04</div>
+                <div>
+                    <div class="stat-name">אמינות</div>
+                    <div class="stat-desc">עוקב אחרי הוראות בצורה מדויקת. פחות הזיות, יותר עקביות</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="watermark"><img src="assets/claude-logo-clean.png" alt=""></div>
+</div>
+
+<!-- SLIDE 5: Products -->
+<div class="slide" data-slide="4">
+    <div class="content" style="max-width: 950px;">
+        <div class="bar-title"><span class="bar"></span><h2>איך משתמשים ב-Claude</h2></div>
+        <ul class="flist" style="font-size: 27px;">
+            <li class="anim" style="padding: 22px 0;">
+                <span class="dot"></span>
+                <div><strong>claude.ai</strong> ממשק Web - צ'אט, העלאת קבצים, יצירת תוכן</div>
+            </li>
+            <li class="anim" style="padding: 22px 0;">
+                <span class="dot"></span>
+                <div><strong>Desktop / Mobile</strong> אפליקציה ל-Mac, Windows, iOS, Android</div>
+            </li>
+            <li class="anim highlight-row" style="font-size: 29px;">
+                <span class="dot"></span>
+                <div><strong>Claude Code</strong> סוכן AI בטרמינל - מה שנלמד היום</div>
+            </li>
+        </ul>
+    </div>
+    <div class="watermark"><img src="assets/claude-logo-clean.png" alt=""></div>
+</div>
+
+<!-- SLIDE 6: Vibe Coding - THE MOMENT -->
+<div class="slide slide-dark" data-slide="5">
+    <div class="content" style="max-width: 1050px;">
+        <div class="anim" style="text-align: center; margin-bottom: 44px;">
+            <div class="vibe-title">Vibe Coding</div>
+            <div class="accent-line"></div>
+            <div class="vibe-subtitle">
+                לתאר מה רוצים בשפה טבעית - ולתת ל-AI לכתוב את הקוד
+            </div>
+        </div>
+        <div class="vibe-quote anim">
+            "אני לא מפתח. אני לא כותב קוד. אבל בשנה האחרונה בניתי דשבורדים, טפסי הרשמה, מצגות אינטרקטיביות, סקריפטים לאוטומציה, ניתוחי נתונים - הכל עם Claude Code."
+            <div style="font-size: 17px; color: rgba(255,255,255,0.4); margin-top: 14px; font-weight: 700;">חמי בן-לביא, Head of Product Operations</div>
+        </div>
+        <div class="vibe-punchline anim">
+            זה לא "low code". זה no code for real.
+            <span>אתם אומרים מה, Claude עושה איך.</span>
+        </div>
+    </div>
+</div>
+
+<!-- ═══════ ACT 3: I WANT TO START ═══════ -->
+
+<!-- SLIDE 7a: מה זה Claude Code -->
+<div class="slide slide-warm" data-slide="6">
+    <div class="content" style="max-width: 950px;">
+        <div class="bar-title"><span class="bar"></span><h2>מה זה Claude Code</h2></div>
+        <ul class="flist" style="font-size: 27px;">
+            <li class="row-anim" style="padding: 22px 0;">
+                <span class="dot"></span>
+                <div><strong>סוכן AI בטרמינל</strong> מקבל הוראה בעברית, מבצע: יוצר קבצים, כותב קוד, מריץ פקודות</div>
+            </li>
+            <li class="row-anim" style="padding: 22px 0;">
+                <span class="dot"></span>
+                <div><strong>מבין codebase שלם</strong> קורא את כל הפרויקט, לא רק קובץ אחד</div>
+            </li>
+            <li class="row-anim" style="padding: 22px 0;">
+                <span class="dot"></span>
+                <div><strong>Git מובנה</strong> commits, branches, PRs - בלי שתצטרכו לזכור פקודות</div>
+            </li>
+            <li class="row-anim" style="padding: 22px 0;">
+                <span class="dot"></span>
+                <div><strong>ניתן להרחבה</strong> CLAUDE.md, סקילים, חיבור ל-Jira/Slack/דפדפן</div>
+            </li>
+        </ul>
+    </div>
+    <div class="watermark"><img src="assets/claude-logo-clean.png" alt=""></div>
+</div>
+
+<!-- SLIDE 7b: למי זה מתאים -->
+<div class="slide" data-slide="7">
+    <div class="content" style="max-width: 950px;">
+        <div class="bar-title"><span class="bar"></span><h2>למי זה מתאים</h2></div>
+        <ul class="flist" style="font-size: 27px;">
+            <li class="row-anim" style="padding: 22px 0;">
+                <span class="dot"></span>
+                <div><strong>Product Ops</strong> אוטומציות, דשבורדים, ניתוחי נתונים</div>
+            </li>
+            <li class="row-anim" style="padding: 22px 0;">
+                <span class="dot"></span>
+                <div><strong>PMs</strong> פרוטוטייפים, specs, מחקר תחרותי</div>
+            </li>
+            <li class="row-anim" style="padding: 22px 0;">
+                <span class="dot"></span>
+                <div><strong>אנליסטים</strong> עיבוד CSV, הפקת דוחות, ויזואליזציה</div>
+            </li>
+            <li class="row-anim highlight-row" style="font-size: 27px;">
+                <span class="dot"></span>
+                <div><strong>כל מי שלא כותב קוד</strong> אבל רוצה לבנות דברים</div>
+            </li>
+        </ul>
+        <div class="row-anim" style="margin-top: 28px; text-align: center; font-size: 28px; font-weight: 800; color: var(--accent); letter-spacing: 1px;">
+            בתכלס, לכולם!
+        </div>
+    </div>
+    <div class="watermark"><img src="assets/claude-logo-clean.png" alt=""></div>
+</div>
+
+<!-- SLIDE: Code vs Chat -->
+<div class="slide" data-slide="8-new">
+    <div class="content" style="max-width: 1100px;">
+        <div class="bar-title"><span class="bar"></span><h2>מתי צ'אט ומתי Code?</h2></div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 28px; margin-top: 8px;">
+            <div class="anim" style="background: #f3f4f6; border-radius: 12px; padding: 32px; border-top: 4px solid #9ca3af;">
+                <div style="font-size: 26px; font-weight: 800; margin-bottom: 6px; color: #374151;">💬 Claude Chat</div>
+                <div style="font-size: 15px; color: var(--gray-mid); margin-bottom: 22px; letter-spacing: 1px;">claude.ai</div>
+                <ul class="flist" style="font-size: 21px;">
+                    <li style="padding: 11px 0; border-color: rgba(0,0,0,0.06);">
+                        <span class="dot" style="background: #9ca3af;"></span>
+                        <div>שאלות חד-פעמיות</div>
+                    </li>
+                    <li style="padding: 11px 0; border-color: rgba(0,0,0,0.06);">
+                        <span class="dot" style="background: #9ca3af;"></span>
+                        <div>סיעור מוחות וניסוח</div>
+                    </li>
+                    <li style="padding: 11px 0; border-color: rgba(0,0,0,0.06);">
+                        <span class="dot" style="background: #9ca3af;"></span>
+                        <div>חקירה ומחקר</div>
+                    </li>
+                    <li style="padding: 11px 0; border-color: rgba(0,0,0,0.06);">
+                        <span class="dot" style="background: #9ca3af;"></span>
+                        <div>תוכן שלא חוזר</div>
+                    </li>
+                </ul>
+            </div>
+            <div class="anim" style="background: var(--accent-light); border-radius: 12px; padding: 32px; border-top: 4px solid var(--accent);">
+                <div style="font-size: 26px; font-weight: 800; margin-bottom: 6px; color: var(--black);">⚡ Claude Code</div>
+                <div style="font-size: 15px; color: var(--gray-mid); margin-bottom: 22px; letter-spacing: 1px;">טרמינל</div>
+                <ul class="flist" style="font-size: 21px;">
+                    <li style="padding: 11px 0; border-color: rgba(0,0,0,0.06);">
+                        <span class="dot"></span>
+                        <div>תהליכים שחוזרים (סיכום, סטטוס, טיקטים)</div>
+                    </li>
+                    <li style="padding: 11px 0; border-color: rgba(0,0,0,0.06);">
+                        <span class="dot"></span>
+                        <div>עבודה עם קבצים מקומיים</div>
+                    </li>
+                    <li style="padding: 11px 0; border-color: rgba(0,0,0,0.06);">
+                        <span class="dot"></span>
+                        <div>חיבור לכלים - Jira, Monday, Linear</div>
+                    </li>
+                    <li style="padding: 11px 0; border-color: rgba(0,0,0,0.06);">
+                        <span class="dot"></span>
+                        <div>אוטומציה מקצה לקצה</div>
+                    </li>
+                </ul>
+            </div>
+        </div>
+        <div class="anim" style="margin-top: 24px; text-align: center; background: var(--black); color: white; padding: 16px 32px; border-radius: 10px; font-size: 22px; font-weight: 700;">
+            כלל אצבע: <span style="color: var(--accent);">אם תעשי את זה שוב מחר - Code</span>
+        </div>
+    </div>
+    <div class="watermark"><img src="assets/claude-logo-clean.png" alt=""></div>
+</div>
+
+<!-- SLIDE 10: מה מחכה לנו הערב -->
+<div class="slide slide-warm" data-slide="9">
+    <div class="content" style="max-width: 860px;">
+        <div class="bar-title"><span class="bar"></span><h2>מה מחכה לנו הערב</h2></div>
+        <div style="display: flex; flex-direction: column; gap: 0;">
+
+            <div class="row-anim" style="display: flex; align-items: center; gap: 24px; padding: 14px 0; border-bottom: 1px solid rgba(0,0,0,0.06);">
+                <div style="width: 8px; height: 8px; border-radius: 50%; background: var(--accent); flex-shrink: 0;"></div>
+                <div style="font-size: 22px; font-weight: 400;">פתיחה <span style="color: var(--gray-mid); font-size: 17px; font-weight: 300;">· למה אנחנו כאן</span></div>
+            </div>
+
+            <div class="row-anim" style="display: flex; align-items: center; gap: 24px; padding: 14px 0; border-bottom: 1px solid rgba(0,0,0,0.06); background: rgba(217,119,87,0.05); border-radius: 8px; margin: 0 -10px; padding: 14px 10px;">
+                <div style="width: 8px; height: 8px; border-radius: 50%; background: var(--accent); flex-shrink: 0;"></div>
+                <div style="font-size: 22px; font-weight: 400;">אנתרופיק + Claude <span style="font-size: 20px; font-weight: 700; color: var(--accent); margin-right: 8px;">← אנחנו כאן</span></div>
+            </div>
+
+            <div class="row-anim" style="display: flex; align-items: center; gap: 24px; padding: 14px 0; border-bottom: 1px solid rgba(0,0,0,0.06);">
+                <div style="width: 8px; height: 8px; border-radius: 50%; background: var(--accent); flex-shrink: 0;"></div>
+                <div style="font-size: 22px; font-weight: 400;">דמו ראשון <span style="color: var(--gray-mid); font-size: 17px; font-weight: 300;">· ישר לעניין</span></div>
+            </div>
+
+            <div class="row-anim" style="display: flex; align-items: center; gap: 24px; padding: 14px 0; border-bottom: 1px solid rgba(0,0,0,0.06);">
+                <div style="width: 8px; height: 8px; border-radius: 50%; background: var(--accent); flex-shrink: 0;"></div>
+                <div style="font-size: 22px; font-weight: 400;">הבסיס <span style="display: inline-flex; gap: 8px; margin-right: 10px; vertical-align: middle;"><span style="font-size: 13px; font-weight: 600; background: var(--accent); color: white; border-radius: 5px; padding: 2px 9px;">CLAUDE.md</span><span style="font-size: 13px; font-weight: 600; background: var(--accent); color: white; border-radius: 5px; padding: 2px 9px;">טיפים</span><span style="font-size: 13px; font-weight: 600; background: var(--accent); color: white; border-radius: 5px; padding: 2px 9px;">קיצורי דרך</span></span></div>
+            </div>
+
+            <div class="row-anim" style="display: flex; align-items: center; gap: 24px; padding: 14px 10px; border-bottom: 1px solid rgba(0,0,0,0.06); background: rgba(217,119,87,0.04); border-radius: 8px; margin: 0 -10px;">
+                <div style="width: 10px; height: 10px; border-radius: 50%; background: var(--accent); flex-shrink: 0;"></div>
+                <div style="font-size: 24px; font-weight: 700;">דמו מרכזי חי ⭐ <span style="color: var(--gray-mid); font-size: 17px; font-weight: 400;">· PM use cases: סיכום ישיבות, MCP, Skills</span></div>
+            </div>
+
+            <div class="row-anim" style="display: flex; align-items: center; gap: 24px; padding: 14px 0; border-bottom: 1px solid rgba(0,0,0,0.06);">
+                <div style="width: 8px; height: 8px; border-radius: 50%; background: var(--accent); flex-shrink: 0;"></div>
+                <div style="font-size: 22px; font-weight: 400;">מה אפשר לבנות <span style="color: var(--gray-mid); font-size: 17px; font-weight: 300;">· תוצאות אמיתיות</span></div>
+            </div>
+
+            <div class="row-anim" style="display: flex; align-items: center; gap: 24px; padding: 14px 0; border-bottom: 1px solid rgba(0,0,0,0.06);">
+                <div style="width: 8px; height: 8px; border-radius: 50%; background: var(--accent); flex-shrink: 0;"></div>
+                <div style="font-size: 22px; font-weight: 400; color: var(--black);">הרחבות <span style="display: inline-flex; gap: 8px; margin-right: 10px; vertical-align: middle;"><span style="font-size: 13px; font-weight: 600; background: var(--accent); color: white; border-radius: 5px; padding: 2px 9px;">סקילים</span><span style="font-size: 13px; font-weight: 600; background: var(--accent); color: white; border-radius: 5px; padding: 2px 9px;">Chrome Extension</span></span></div>
+            </div>
+
+            <div class="row-anim" style="display: flex; align-items: center; gap: 24px; padding: 14px 0;">
+                <div style="width: 8px; height: 8px; border-radius: 50%; background: var(--accent); flex-shrink: 0;"></div>
+                <div style="font-size: 22px; font-weight: 400;">שאלות + המשך <span style="color: var(--gray-mid); font-size: 17px; font-weight: 300;">· Q&A, קהילה</span></div>
+            </div>
+
+        </div>
+    </div>
+    <div class="watermark"><img src="assets/claude-logo-clean.png" alt=""></div>
+</div>
+
+<!-- SLIDE 11a: נעים להכיר -->
+<div class="slide slide-warm" data-slide="10">
+    <div class="content" style="max-width: 1100px; width: 100%;">
+        <div class="bar-title"><span class="bar" style="background: #ec4899;"></span><h2>נעים להכיר</h2></div>
+
+        <div class="anim" style="display: flex; gap: 40px; align-items: baseline; margin-bottom: 10px;">
+            <div>
+                <span style="font-size: 60px; font-weight: 900; color: #ec4899; line-height: 1;">154</span>
+                <span style="font-size: 18px; color: var(--gray-mid); font-weight: 400;"> נרשמות</span>
+            </div>
+            <div style="color: #ddd; font-size: 32px; font-weight: 200;">·</div>
+            <div>
+                <span style="font-size: 60px; font-weight: 900; color: #ec4899; line-height: 1;">136</span>
+                <span style="font-size: 18px; color: var(--gray-mid); font-weight: 400;"> חברות שונות</span>
+            </div>
+        </div>
+
+        <p class="anim" style="font-size: 16px; color: var(--gray-mid); margin-bottom: 22px; font-weight: 400;">
+            מנהלות פרויקט, מנהלות מוצר, Product Ops, אנליסטיות ויועצות
+        </p>
+
+        <div class="anim" style="line-height: 2.3;">
+            <span class="cpill d1">NVIDIA</span>
+            <span class="cpill d1">Google</span>
+            <span class="cpill d1">Mobileye</span>
+            <span class="cpill d1">Monday.com</span>
+            <span class="cpill d1">Palo Alto Networks</span>
+            <span class="cpill d1">Gong</span>
+            <span class="cpill d1">Taboola</span>
+            <span class="cpill d1">Payoneer</span>
+            <span class="cpill d1">AppsFlyer</span>
+            <span class="cpill d1">Booking.com</span>
+            <span class="cpill d1">Orca Security</span>
+            <span class="cpill d1">Check Point</span>
+            <span class="cpill d1">WalkMe</span>
+            <span class="cpill d1">BigID</span>
+            <span class="cpill d1">Cellebrite</span>
+            <span class="cpill d1">Applied Materials</span>
+            <span class="cpill d2">Cloudinary</span>
+            <span class="cpill d2">Redis</span>
+            <span class="cpill d2">Axonius</span>
+            <span class="cpill d2">Proofpoint</span>
+            <span class="cpill d2">Rapyd</span>
+            <span class="cpill d2">LiveU</span>
+            <span class="cpill d2">Sapiens</span>
+            <span class="cpill d2">Bolt</span>
+            <span class="cpill d2">Allot</span>
+            <span class="cpill d2">Philips</span>
+            <span class="cpill d2">Guesty</span>
+            <span class="cpill d2">Natural Intelligence</span>
+            <span class="cpill d2">Swimm</span>
+            <span class="cpill d2">Navina</span>
+            <span class="cpill d2">Citi</span>
+            <span class="cpill d2">Playtika</span>
+            <span class="cpill d2">בנק הפועלים</span>
+            <span class="cpill d2">דיסקונט</span>
+            <span class="cpill d2">מגדל</span>
+            <span class="cpill d2">צה״ל</span>
+            <span class="cpill d2">משרד האוצר</span>
+            <span class="cpill d2" style="background: var(--accent-light); color: var(--accent); border-color: transparent;">ועוד 100+</span>
+        </div>
+
+        <p class="anim" style="margin-top: 18px; font-size: 15px; color: #be185d; font-style: italic;">
+            136 חברות. חדר אחד. הרשת הכי מרוכזת של מנהלות פרויקטים AI בישראל.
+        </p>
+    </div>
+    <div class="watermark"><img src="assets/claude-logo-clean.png" alt=""></div>
+</div>
+
+<!-- SLIDE 11b: היכרות + בקשות -->
+<div class="slide" id="donut-slide" data-slide="10b">
+    <div class="content" style="max-width: 1100px; width: 100%;">
+        <div class="bar-title"><span class="bar"></span><h2>הוובינר הזה נבנה עבורכן</h2></div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1.3fr; gap: 64px; align-items: center; margin-top: 4px;">
+
+            <!-- Left: donut chart -->
+            <div class="anim" style="text-align: center;">
+                <div style="font-size: 15px; font-weight: 700; color: var(--gray-mid); letter-spacing: 1px; margin-bottom: 20px; text-align: right;">רמת היכרות עם Claude</div>
+                <div style="position: relative; width: 200px; height: 200px; margin: 0 auto;">
+                    <svg width="200" height="200" viewBox="0 0 200 200" style="transform: rotate(-90deg);">
+                        <circle class="donut-arc" cx="100" cy="100" r="80" fill="none" stroke="#ec4899" stroke-width="30"
+                            stroke-dasharray="0 502.65" stroke-dashoffset="0" data-final="286.5 216.2"/>
+                        <circle class="donut-arc" cx="100" cy="100" r="80" fill="none" stroke="#fbcfe8" stroke-width="30"
+                            stroke-dasharray="0 502.65" stroke-dashoffset="-286.5" data-final="160.8 341.8"/>
+                        <circle class="donut-arc" cx="100" cy="100" r="80" fill="none" stroke="#1a1a1a" stroke-width="30"
+                            stroke-dasharray="0 502.65" stroke-dashoffset="-447.3" data-final="55.3 447.4"/>
+                    </svg>
+                    <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); text-align: center; pointer-events: none;">
+                        <div class="donut-counter" style="font-size: 34px; font-weight: 900; color: #ec4899; line-height: 1;">0%</div>
+                        <div style="font-size: 12px; color: var(--gray-mid); margin-top: 3px; font-weight: 500;">עוד לא<br>ב-Code</div>
+                    </div>
+                </div>
+                <div style="display: flex; flex-direction: column; gap: 8px; margin-top: 20px; text-align: right;">
+                    <div style="display: flex; align-items: center; gap: 10px; font-size: 15px;">
+                        <span style="width: 14px; height: 14px; border-radius: 50%; background: #ec4899; flex-shrink: 0;"></span>
+                        <span>משתמשות ב-Chat</span>
+                        <span style="margin-right: auto; font-weight: 700;">57%</span>
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 10px; font-size: 15px;">
+                        <span style="width: 14px; height: 14px; border-radius: 50%; background: #fbcfe8; flex-shrink: 0;"></span>
+                        <span>חדשות לגמרי</span>
+                        <span style="margin-right: auto; font-weight: 700;">32%</span>
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 10px; font-size: 15px;">
+                        <span style="width: 14px; height: 14px; border-radius: 50%; background: #1a1a1a; flex-shrink: 0;"></span>
+                        <span>משתמשות ב-Code</span>
+                        <span style="margin-right: auto; font-weight: 700;">11%</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right: request cards 2x2 -->
+            <div class="anim">
+                <div style="font-size: 15px; font-weight: 700; color: var(--gray-mid); letter-spacing: 1px; margin-bottom: 20px;">מה ביקשתן לקבל</div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+
+                    <div style="background: white; border-radius: 14px; padding: 24px 20px; text-align: center; border: 1.5px solid #eee; transition: border-color 0.2s;" onmouseover="this.style.borderColor='var(--accent)'" onmouseout="this.style.borderColor='#eee'">
+                        <div style="font-size: 36px; margin-bottom: 10px;">📋</div>
+                        <div style="font-size: 17px; font-weight: 800; margin-bottom: 4px;">PM Use Cases</div>
+                        <div style="font-size: 12px; color: var(--accent); font-weight: 700; background: var(--accent-light); border-radius: 99px; padding: 2px 10px; display: inline-block;">6 בקשות</div>
+                    </div>
+
+                    <div style="background: white; border-radius: 14px; padding: 24px 20px; text-align: center; border: 1.5px solid #eee; transition: border-color 0.2s;" onmouseover="this.style.borderColor='var(--accent)'" onmouseout="this.style.borderColor='#eee'">
+                        <div style="font-size: 36px; margin-bottom: 10px;">⚡</div>
+                        <div style="font-size: 17px; font-weight: 800; margin-bottom: 4px;">Skills & Agents</div>
+                        <div style="font-size: 12px; color: var(--accent); font-weight: 700; background: var(--accent-light); border-radius: 99px; padding: 2px 10px; display: inline-block;">6 בקשות</div>
+                    </div>
+
+                    <div style="background: white; border-radius: 14px; padding: 24px 20px; text-align: center; border: 1.5px solid #eee; transition: border-color 0.2s;" onmouseover="this.style.borderColor='var(--accent)'" onmouseout="this.style.borderColor='#eee'">
+                        <div style="font-size: 36px; margin-bottom: 10px;">🔌</div>
+                        <div style="font-size: 17px; font-weight: 800; margin-bottom: 4px;">Jira · Monday · Linear</div>
+                        <div style="font-size: 12px; color: var(--accent); font-weight: 700; background: var(--accent-light); border-radius: 99px; padding: 2px 10px; display: inline-block;">4 בקשות</div>
+                    </div>
+
+                    <div style="background: white; border-radius: 14px; padding: 24px 20px; text-align: center; border: 1.5px solid #eee; transition: border-color 0.2s;" onmouseover="this.style.borderColor='var(--accent)'" onmouseout="this.style.borderColor='#eee'">
+                        <div style="font-size: 36px; margin-bottom: 10px;">🆚</div>
+                        <div style="font-size: 17px; font-weight: 800; margin-bottom: 4px;">Code vs Chat</div>
+                        <div style="font-size: 12px; color: var(--accent); font-weight: 700; background: var(--accent-light); border-radius: 99px; padding: 2px 10px; display: inline-block;">2 בקשות</div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+        <div class="anim" style="margin-top: 22px; text-align: center; padding: 13px 28px; background: var(--black); color: white; border-radius: 10px; font-size: 17px; font-weight: 600;">
+            כל דמו שנראה הערב - עונה על בקשה שהגיעה מכן
+        </div>
+    </div>
+    <div class="watermark"><img src="assets/claude-logo-clean.png" alt=""></div>
+</div>
+
+<!-- SLIDE 12: Let's Go -->
+<div class="slide slide-dark slide-outro" data-slide="11">
+    <div style="text-align: center;">
+        <img src="assets/claude-logo-clean.png" alt="Claude" style="width: 130px; height: 130px; border-radius: 30px; margin-bottom: 28px; opacity: 0; transform: scale(0.85); transition: opacity 0.8s ease 0.2s, transform 0.8s cubic-bezier(0.34, 1.56, 0.64, 1) 0.2s;" class="slide-logo-end">
+        <div style="width: 48px; height: 3px; background: var(--accent); margin: 0 auto 24px; border-radius: 2px; transform: scaleX(0); transition: transform 0.5s ease 0.5s;" class="line-end"></div>
+        <div style="font-size: 68px; font-weight: 900; color: white; letter-spacing: 3px; opacity: 0; transform: translateY(12px); transition: opacity 0.5s ease 0.4s, transform 0.5s ease 0.4s;" class="title-end">
+            בואו נצלול פנימה
+        </div>
+        <p style="font-size: 22px; color: rgba(255,255,255,0.3); margin-top: 20px; font-weight: 300; opacity: 0; transition: opacity 0.5s ease 0.8s;" class="sub-end">
+            מעבר לטרמינל ←
+        </p>
+        <div style="margin-top: 56px; opacity: 0; transition: opacity 0.5s ease 1s;" class="meta-end">
+            <div style="font-size: 22px; color: rgba(255,255,255,0.6); font-weight: 700;">חמי בן-לביא</div>
+            <div style="font-size: 16px; color: rgba(255,255,255,0.3); margin-top: 6px; font-weight: 400;">Head of Product Operations · 200Apps</div>
+            <div style="font-size: 14px; color: var(--accent); opacity: 0.5; margin-top: 20px; letter-spacing: 0.5px;">מצגת זו נבנתה עם Claude Code</div>
+        </div>
+    </div>
+</div>
+
+
+
+<!-- ═══ מודל × Effort: Slide 1 — Title ═══ -->
+<div class="slide slide-dark" data-slide="mx1">
+  <div style="text-align:center;">
+    <div class="anim hero-title">מודל <span class="x">×</span> Effort</div>
+    <div class="anim hero-sub">שני הגלגלים של Claude Code</div>
+    <div class="anim hero-chips">
+      <span class="hero-chip" style="background:rgba(255,255,255,0.08);color:rgba(255,255,255,0.7);">🛵 Haiku</span>
+      <span class="hero-chip" style="background:rgba(217,119,87,0.25);color:var(--accent);">🚗 Sonnet</span>
+      <span class="hero-chip" style="background:rgba(255,255,255,0.08);color:rgba(255,255,255,0.7);">🚙 Opus</span>
+      <span class="hero-chip" style="background:rgba(255,255,255,0.05);color:rgba(255,255,255,0.4);">×</span>
+      <span class="hero-chip" style="background:rgba(255,255,255,0.08);color:rgba(255,255,255,0.7);">low → max</span>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ מודל × Effort: Slide 2 — Architecture ═══ -->
+<div class="slide" data-slide="mx2">
+  <div class="content">
+    <div class="bar-title"><span class="bar"></span><h2>Claude Code הוא השכבה — המודל הוא המוח</h2></div>
+    <div class="arch-wrap">
+      <div class="arch-diagram anim">
+        <div class="ring-outer">
+          <span class="ring-label top">Claude Code — שכבת העבודה</span>
+          <span class="ring-tag t1">קורא קבצים</span>
+          <span class="ring-tag t2">מריץ כלים</span>
+          <span class="ring-tag t3">עורך קוד</span>
+          <span class="ring-tag t4">בודק תוצאות</span>
+          <div class="ring-inner">
+            <div class="ri-title">Model</div>
+            <div class="ri-sub">מבין · מחליט</div>
+          </div>
+        </div>
+      </div>
+      <div class="anim">
+        <div style="font-size:22px;font-weight:800;margin-bottom:20px;">שתי שאלות שונות לגמרי</div>
+        <div style="display:flex;flex-direction:column;gap:14px;">
+          <div style="padding:18px 20px;background:var(--warm);border-radius:10px;border-right:4px solid var(--accent);">
+            <div style="font-size:15px;font-weight:700;color:var(--accent);margin-bottom:4px;">בחירת מודל עונה על:</div>
+            <div style="font-size:20px;font-weight:800;">איזה מוח מתאים למשימה?</div>
+          </div>
+          <div style="padding:18px 20px;background:var(--warm);border-radius:10px;border-right:4px solid var(--black);">
+            <div style="font-size:15px;font-weight:700;color:var(--gray-mid);margin-bottom:4px;">בחירת effort עונה על:</div>
+            <div style="font-size:20px;font-weight:800;">כמה לתת לו לחשוב לפני פעולה?</div>
+          </div>
+        </div>
+        <p style="margin-top:20px;font-size:15px;color:var(--gray-mid);line-height:1.7;">
+          Claude Code עצמו תמיד רץ — הוא קורא, מריץ, עורך ובודק.<br>
+          המודל + effort קובעים את עומק ההחלטות שהוא מקבל בדרך.
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ מודל × Effort: Slide 3 — Vehicles ═══ -->
+<div class="slide slide-warm" data-slide="mx3">
+  <div class="content">
+    <div class="bar-title"><span class="bar"></span><h2>שלושה מנועים — בחרי לפי המשימה</h2></div>
+    <div class="vehicle-cards">
+      <div class="vc anim">
+        <div class="vc-emoji">🛵</div>
+        <div class="vc-model">Haiku</div>
+        <div class="vc-ver">CLAUDE HAIKU 4.5</div>
+        <div class="vc-analogy">קטנוע עירוני</div>
+        <div style="font-size:14px;color:var(--gray-dark);line-height:1.6;margin-bottom:14px;">מהיר, זול, מעולה לעומס גבוה ומשימות חוזרות. לא בנוי לשטח קשה.</div>
+        <div class="vc-tags">
+          <span class="vc-tag">⚡ הכי מהיר</span>
+          <span class="vc-tag">💰 הכי זול</span>
+          <span class="vc-tag">🔄 משימות חוזרות</span>
+          <span class="vc-tag">📋 סיכומים</span>
+        </div>
+      </div>
+      <div class="vc featured anim">
+        <div class="vc-badge">ברירת מחדל ✓</div>
+        <div class="vc-emoji">🚗</div>
+        <div class="vc-model">Sonnet</div>
+        <div class="vc-ver">CLAUDE SONNET 4.6</div>
+        <div class="vc-analogy">משפחתית מאוזנת</div>
+        <div style="font-size:14px;color:var(--gray-dark);line-height:1.6;margin-bottom:14px;">האיזון המושלם בין מהירות לאיכות. מתאים לרוב גדול של המשימות.</div>
+        <div class="vc-tags">
+          <span class="vc-tag">⚖️ מאוזן</span>
+          <span class="vc-tag">💻 קוד מצוין</span>
+          <span class="vc-tag">🐛 debug</span>
+          <span class="vc-tag">📊 ניתוח</span>
+        </div>
+      </div>
+      <div class="vc anim">
+        <div class="vc-emoji">🚙</div>
+        <div class="vc-model">Opus</div>
+        <div class="vc-ver">CLAUDE OPUS 4.6</div>
+        <div class="vc-analogy">רכב שטח כבד</div>
+        <div style="font-size:14px;color:var(--gray-dark);line-height:1.6;margin-bottom:14px;">הכי חזק. לארכיטקטורה, החלטות מורכבות, ניתוח עמוק. יקר יותר.</div>
+        <div class="vc-tags">
+          <span class="vc-tag">🧠 הכי חכם</span>
+          <span class="vc-tag">🏗️ ארכיטקטורה</span>
+          <span class="vc-tag">🔒 אבטחה</span>
+          <span class="vc-tag">🔍 ניתוח עמוק</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ מודל × Effort: Slide 4 — Effort Slider ═══ -->
+<div class="slide" id="effort-main-slide" data-slide="mx4">
+  <div class="content">
+    <div class="bar-title"><span class="bar"></span><h2>Effort — כמה עמוק לחשוב?</h2></div>
+    <div class="effort-wrap">
+      <div style="text-align:center;margin-bottom:20px;" class="anim">
+        <span class="effort-tag-badge" id="effortTag">medium</span>
+        <div style="font-size:15px;color:var(--gray-mid);margin-top:6px;" id="effortDesc">מאוזן — טוב לרוב המשימות</div>
+      </div>
+      <div class="slider-track-wrap anim">
+        <input type="range" min="0" max="4" value="1" id="effortSlider" oninput="updateEffort(this.value)">
+        <div class="effort-labels">
+          <span id="lbl0" class="active-lbl">low</span>
+          <span id="lbl1">medium</span>
+          <span id="lbl2">high</span>
+          <span id="lbl3">xhigh</span>
+          <span id="lbl4">max</span>
+        </div>
+      </div>
+      <div class="effort-meters anim">
+        <div class="emeter">
+          <div class="emeter-title">🔧 קריאות כלים</div>
+          <div class="emeter-dots" id="toolDots"></div>
+        </div>
+        <div class="emeter">
+          <div class="emeter-title">📝 אורך תשובה</div>
+          <div class="emeter-bar-track"><div class="emeter-bar-fill" id="lengthBar" style="width:30%"></div></div>
+          <div style="font-size:13px;color:var(--gray-mid);margin-top:8px;" id="lengthLabel">קצר וממוקד</div>
+        </div>
+        <div class="emeter">
+          <div class="emeter-title">⏱️ זמן חשיבה</div>
+          <div class="emeter-dots" id="timeDots"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE: Pricing (last) -->
+<div class="slide slide-warm" data-slide="pricing">
+    <div style="text-align: center; max-width: 900px;">
+        <div class="bar-title" style="justify-content: center;">
+            <span class="bar"></span>
+            <h2 style="font-size: 42px; font-weight: 800;">כמה זה עולה</h2>
+        </div>
+        <p class="anim" style="font-size: 24px; color: var(--gray-dark); margin-bottom: 36px; font-weight: 400;">
+            Claude Code דורש מנוי Pro ומעלה
+        </p>
+        <div class="anim">
+            <div class="price-box">
+                <div class="price-amount">$20</div>
+                <div class="price-label">לחודש - תוכנית Pro</div>
+            </div>
+        </div>
+        <ul class="flist anim" style="margin-top: 40px; text-align: right; max-width: 550px; margin-left: auto; margin-right: auto; font-size: 24px;">
+            <li style="padding: 18px 0;">
+                <span class="dot"></span>
+                <div><strong>Pro</strong> מספיק לרוב המשתמשים, כולל Claude Code</div>
+            </li>
+            <li style="padding: 18px 0;">
+                <span class="dot"></span>
+                <div><strong>Max</strong> $100-$200 - למי שצריך שימוש אינטנסיבי</div>
+            </li>
+        </ul>
+        <p class="anim" style="font-size: 18px; color: var(--gray-mid); margin-top: 24px;">
+            יש גם Free - אבל בלי Claude Code
+        </p>
+    </div>
+    <div class="watermark"><img src="assets/claude-logo-clean.png" alt=""></div>
+</div>
+
+<!-- Navigation -->
+<div class="nav-bar" id="navbar">
+    <button class="nav-btn" id="nextBtn" onclick="navigate(1)">הבא &larr;</button>
+    <span class="slide-counter" id="counter">1 / 12</span>
+    <button class="nav-btn" id="prevBtn" onclick="navigate(-1)">הקודם &rarr;</button>
+</div>
+
+<script>
+    let current = 0;
+    const slides = document.querySelectorAll('.slide');
+    const total = slides.length;
+    let navTimeout;
+
+    function showSlide(index) {
+        slides.forEach(s => s.classList.remove('active'));
+        slides[index].classList.add('active');
+
+        // Title slide
+        if (index === 0) {
+            const logo = slides[0].querySelector('.slide-logo');
+            const sub = slides[0].querySelector('.slide-sub');
+            if (logo) { logo.style.opacity = '1'; logo.style.transform = 'scale(1)'; }
+            if (sub) { sub.style.opacity = '1'; sub.style.transform = 'translateY(0)'; }
+        }
+
+        // Anthropic bar
+        if (index === 1) {
+            const bar = slides[1].querySelector('.bar');
+            if (bar) bar.style.transform = 'scaleY(1)';
+        }
+
+        // Outro slide animation
+        if (slides[index].classList.contains('slide-outro')) {
+            const el = slides[index];
+            ['slide-logo-end', 'line-end', 'title-end', 'sub-end', 'meta-end'].forEach(cls => {
+                const e = el.querySelector('.' + cls);
+                if (e) {
+                    e.style.opacity = '1';
+                    if (cls === 'slide-logo-end') e.style.transform = 'scale(1)';
+                    if (cls === 'title-end') e.style.transform = 'translateY(0)';
+                    if (cls === 'line-end') e.style.transform = 'scaleX(1)';
+                }
+            });
+            const meta = el.querySelector('.meta-footer');
+            if (meta) meta.style.opacity = '1';
+        }
+
+        // Effort slider init
+        if (slides[index].id === 'effort-main-slide') {
+            updateEffort(document.getElementById('effortSlider').value);
+        }
+
+        // Donut animation
+        if (slides[index].id === 'donut-slide') {
+            const arcs = slides[index].querySelectorAll('.donut-arc');
+            arcs.forEach(a => { a.style.transition = 'none'; a.style.strokeDasharray = '0 502.65'; });
+            setTimeout(() => {
+                arcs.forEach((a, i) => {
+                    a.style.transition = `stroke-dasharray 1s cubic-bezier(0.4,0,0.2,1) ${i * 0.4}s`;
+                    a.style.strokeDasharray = a.dataset.final;
+                });
+            }, 60);
+            const counter = slides[index].querySelector('.donut-counter');
+            if (counter) {
+                counter.textContent = '0%';
+                let start = null;
+                function countUp(ts) {
+                    if (!start) start = ts;
+                    const p = Math.min((ts - start) / 1400, 1);
+                    const eased = 1 - Math.pow(1 - p, 3);
+                    counter.textContent = Math.round(eased * 89) + '%';
+                    if (p < 1) requestAnimationFrame(countUp);
+                }
+                setTimeout(() => requestAnimationFrame(countUp), 60);
+            }
+        }
+
+        // Dark slides - adjust nav
+        const isDark = slides[index].classList.contains('slide-dark');
+        const nav = document.getElementById('navbar');
+        if (isDark) {
+            nav.style.background = 'rgba(26,26,26,0.9)';
+            nav.style.borderColor = 'rgba(255,255,255,0.1)';
+            nav.querySelectorAll('.nav-btn').forEach(b => { b.style.color = 'white'; b.style.borderColor = 'rgba(255,255,255,0.2)'; b.style.background = 'transparent'; });
+            document.querySelector('.slide-counter').style.color = 'rgba(255,255,255,0.4)';
+        } else {
+            nav.style.background = 'rgba(255,255,255,0.95)';
+            nav.style.borderColor = '#eee';
+            nav.querySelectorAll('.nav-btn').forEach(b => { b.style.color = ''; b.style.borderColor = ''; b.style.background = ''; });
+            document.querySelector('.slide-counter').style.color = '';
+        }
+
+        document.getElementById('counter').textContent = `${index + 1} / ${total}`;
+        document.getElementById('progress').style.width = `${((index + 1) / total) * 100}%`;
+        document.getElementById('prevBtn').disabled = index === 0;
+        document.getElementById('nextBtn').disabled = index === total - 1;
+
+        flashNav();
+    }
+
+    function navigate(dir) {
+        const next = current + dir;
+        if (next >= 0 && next < total) {
+            current = next;
+            showSlide(current);
+        }
+    }
+
+    // Auto-hide nav
+    function flashNav() {
+        const nav = document.getElementById('navbar');
+        nav.classList.add('visible');
+        clearTimeout(navTimeout);
+        navTimeout = setTimeout(() => nav.classList.remove('visible'), 2500);
+    }
+
+    document.addEventListener('mousemove', flashNav);
+
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowLeft' || e.key === ' ') { e.preventDefault(); navigate(1); }
+        if (e.key === 'ArrowRight') { e.preventDefault(); navigate(-1); }
+        if (e.key === 'f' || e.key === 'F') {
+            if (!document.fullscreenElement) document.documentElement.requestFullscreen();
+            else document.exitFullscreen();
+        }
+    });
+
+    let touchStartX = 0;
+    document.addEventListener('touchstart', (e) => { touchStartX = e.touches[0].clientX; });
+    document.addEventListener('touchend', (e) => {
+        const diff = touchStartX - e.changedTouches[0].clientX;
+        if (Math.abs(diff) > 50) navigate(diff > 0 ? 1 : -1);
+    });
+
+    // ── Effort slider ──
+    const EFFORT_LEVELS = ['low','medium','high','xhigh','max'];
+    const EFFORT_DESCS = ['מהיר וחסכוני — טוב למשימות פשוטות','מאוזן — טוב לרוב המשימות','מתאים למשימות מורכבות','ניתוח יסודי ועמוק','הכי יסודי שיש — ללא פשרות'];
+    const EFFORT_TOOLS = [1,2,3,5,8];
+    const EFFORT_LENGTH = [20,38,58,78,95];
+    const EFFORT_LENGTH_LABELS = ['קצר וממוקד','מאוזן','מפורט','מקיף','מקיף ביותר'];
+    const EFFORT_TIME = [1,2,3,5,7];
+
+    function updateEffort(val) {
+        const v = parseInt(val);
+        const pct = (v/4)*100;
+        const slider = document.getElementById('effortSlider');
+        if (slider) slider.style.background = `linear-gradient(to right,var(--accent) ${pct}%,#eee ${pct}%)`;
+        EFFORT_LEVELS.forEach((_,i) => {
+            const el = document.getElementById(`lbl${i}`);
+            if (el) el.className = i === v ? 'active-lbl' : '';
+        });
+        const tag = document.getElementById('effortTag');
+        const desc = document.getElementById('effortDesc');
+        if (tag) tag.textContent = EFFORT_LEVELS[v];
+        if (desc) desc.textContent = EFFORT_DESCS[v];
+        const td = document.getElementById('toolDots');
+        if (td) { td.innerHTML=''; for(let i=0;i<8;i++){const d=document.createElement('div');d.className='emeter-dot'+(i<EFFORT_TOOLS[v]?' on':'');d.style.transitionDelay=`${i*0.05}s`;td.appendChild(d);} }
+        const lb = document.getElementById('lengthBar');
+        const ll = document.getElementById('lengthLabel');
+        if (lb) lb.style.width = EFFORT_LENGTH[v]+'%';
+        if (ll) ll.textContent = EFFORT_LENGTH_LABELS[v];
+        const timedots = document.getElementById('timeDots');
+        if (timedots) { timedots.innerHTML=''; for(let i=0;i<8;i++){const d=document.createElement('div');d.className='emeter-dot'+(i<EFFORT_TIME[v]?' on':'');d.style.transitionDelay=`${i*0.05}s`;timedots.appendChild(d);} }
+    }
+
+    showSlide(0);
+</script>
+
+</body>
+</html>
